@@ -1,5 +1,6 @@
 import { Body, Controller, Patch, Post } from '@nestjs/common';
-import { OrderDTO, OrdersService } from './orders.service.js';
+import { OrdersService } from './orders.service.js';
+import { OrderDTO } from './dto/order.dto.js';
 
 
 

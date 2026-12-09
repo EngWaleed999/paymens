@@ -1,18 +1,10 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { ProductDTO } from '../products/dto/product.dto.js';
+import type { ProductDTO } from '../products/dto/product.dto.js';
 import { productSelect } from '../products/products.service.js';
+import { OrderDTO } from './dto/order.dto.js';
+
 @Injectable()
-
-export class OrderDTO {
-    productId: string;
-    stock: number;
-
-}
-const OrderRes = {
-    productId: true,
-    stock: true,
-} as const
 export class OrdersService {
     constructor(private readonly prisma: PrismaService) { }
 
