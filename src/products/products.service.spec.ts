@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Prisma } from '../generated/prisma/client.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { ProductsService } from './products.service.js';
 
@@ -10,7 +11,7 @@ describe('ProductsService', () => {
     name: 'Wireless Mouse',
     description: null,
     price: 24.99,
-    currency: 'USD',
+    currency: 'SAR',
     stock: 120,
     imageUrl: null,
     isActive: true,
@@ -22,6 +23,7 @@ describe('ProductsService', () => {
     product: {
       findMany: vi.fn(),
       findUnique: vi.fn(),
+      update: vi.fn(),
     },
   };
 
@@ -57,6 +59,33 @@ describe('ProductsService', () => {
     prisma.product.findUnique.mockResolvedValue(null);
 
     await expect(service.findOne('missing')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+  });
+
+  it('increments stock atomically', async () => {
+    const updatedProduct = { ...product, stock: 125 };
+    prisma.product.update.mockResolvedValue(updatedProduct);
+
+    await expect(service.addStock(product.id, 5)).resolves.toEqual(
+      updatedProduct,
+    );
+    expect(prisma.product.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: product.id },
+        data: { stock: { increment: 5 } },
+      }),
+    );
+  });
+
+  it('throws NotFoundException when addStock fails with P2025', async () => {
+    const notFoundError = new Prisma.PrismaClientKnownRequestError(
+      'Record not found',
+      { code: 'P2025', clientVersion: '7.10.1' },
+    );
+    prisma.product.update.mockRejectedValue(notFoundError);
+
+    await expect(service.addStock('missing', 5)).rejects.toBeInstanceOf(
       NotFoundException,
     );
   });
