@@ -1,6 +1,7 @@
 -- Sample products for local development.
 -- Run with: pnpm db:seed
 INSERT INTO "products" ("id", "sku", "name", "description", "price", "currency", "stock", "imageUrl", "isActive", "updatedAt")
+
 VALUES
   (gen_random_uuid(), 'SKU-MOUSE-001', 'Wireless Mouse', 'Ergonomic 2.4 GHz wireless mouse with USB receiver.', 24.99, 'SAR', 120, NULL, true, now()),
   (gen_random_uuid(), 'SKU-KEYBOARD-001', 'Mechanical Keyboard', 'Tenkeyless mechanical keyboard with brown switches.', 89.50, 'SAR', 45, NULL, true, now()),
